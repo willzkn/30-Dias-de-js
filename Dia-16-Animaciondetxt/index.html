@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sombra que sigue al mouse</title>
+  <style>
+    html {
+      color: #000;
+      background: #ffc600;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      text-align: center;
+      color: #000;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 12vw, 9rem);
+      margin: 0;
+      text-shadow: 10px 10px 0 rgba(0, 0, 0, 1);
+      user-select: none;
+    }
+
+    p {
+      margin: 0;
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1 contenteditable spellcheck="false">🔥WOAH!</h1>
+    <p>Mueve el mouse por la pantalla (y puedes editar el texto)</p>
+  </div>
+
+  <script>
+    const hero = document.querySelector('.hero');
+    const texto = hero.querySelector('h1');
+    const recorrido = 120; // distancia máxima de la sombra en px
+
+    function moverSombra(e) {
+      const { offsetWidth: ancho, offsetHeight: alto } = hero;
+      let { offsetX: x, offsetY: y } = e;
+
+      // offsetX/Y se miden desde el elemento sobre el que está el mouse;
+      // si es el h1, hay que sumarle su posición dentro de .hero
+      if (e.target !== hero) {
+        x += e.target.offsetLeft;
+        y += e.target.offsetTop;
+      }
+
+      const sombraX = Math.round((x / ancho) * recorrido - recorrido / 2);
+      const sombraY = Math.round((y / alto) * recorrido - recorrido / 2);
+
+      texto.style.textShadow = `
+        ${sombraX}px ${sombraY}px 0 rgba(255, 0, 255, 0.7),
+        ${sombraX * -1}px ${sombraY}px 0 rgba(0, 255, 255, 0.7),
+        ${sombraY}px ${sombraX * -1}px 0 rgba(0, 255, 0, 0.7),
+        ${sombraY * -1}px ${sombraX}px 0 rgba(0, 0, 255, 0.7)
+      `;
+    }
+
+    hero.addEventListener('mousemove', moverSombra);
+  </script>
+</body>
+</html>
